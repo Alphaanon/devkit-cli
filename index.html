@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevKit — Developer Swiss Army Knife</title>
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --fg: #e0e0e0;
+            --accent: #00d4aa;
+            --accent2: #7c4dff;
+            --card: #151515;
+            --border: #252525;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            line-height: 1.6;
+        }
+        .hero {
+            text-align: center;
+            padding: 80px 20px 60px;
+            background: linear-gradient(135deg, #0a0a0a 0%, #151520 50%, #0a0a0a 100%);
+        }
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 16px;
+        }
+        .hero p { font-size: 1.25rem; color: #888; max-width: 600px; margin: 0 auto 32px; }
+        .badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 99px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            font-size: 0.85rem;
+            color: var(--accent);
+            margin-bottom: 24px;
+        }
+        .cta-group { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+        .btn {
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: transform 0.2s;
+            cursor: pointer;
+            border: none;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-primary { background: var(--accent); color: #000; }
+        .btn-secondary { background: var(--card); color: var(--fg); border: 1px solid var(--border); }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 28px;
+        }
+        .card h3 { color: var(--accent); margin-bottom: 8px; }
+        .card code {
+            display: block;
+            background: #0d0d0d;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: #ccc;
+            overflow-x: auto;
+        }
+        .demo {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .demo h2 { text-align: center; margin-bottom: 24px; font-size: 2rem; }
+        .demo-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .demo-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+        }
+        .demo-tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: #666;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+        .demo-tab.active { color: var(--accent); border-bottom: 2px solid var(--accent); }
+        .demo-input, .demo-output {
+            width: 100%;
+            min-height: 100px;
+            background: #0d0d0d;
+            border: none;
+            color: #e0e0e0;
+            padding: 16px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.9rem;
+            resize: vertical;
+        }
+        .demo-output { border-top: 1px solid var(--border); color: var(--accent); min-height: 80px; }
+        .support {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, #0a0a0a, #101018);
+        }
+        .support h2 { margin-bottom: 16px; font-size: 2rem; }
+        .support p { color: #888; margin-bottom: 24px; max-width: 500px; margin-left: auto; margin-right: auto; }
+        .wallet-box {
+            display: inline-block;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px 32px;
+            margin-top: 16px;
+        }
+        .wallet-box label { display: block; font-size: 0.8rem; color: #666; margin-bottom: 8px; }
+        .wallet-addr {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.85rem;
+            color: var(--accent);
+            word-break: break-all;
+            cursor: pointer;
+        }
+        .wallet-addr:hover { text-decoration: underline; }
+        .copied-toast {
+            display: none;
+            color: var(--accent);
+            font-size: 0.8rem;
+            margin-top: 8px;
+        }
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: #444;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <div class="badge">v1.0.0 &middot; zero dependencies &middot; Python 3</div>
+        <h1>DevKit</h1>
+        <p>18 developer tools in a single Python script. JSON, JWT, hashing, regex, UUIDs, timestamps, passwords, and more. No dependencies. One file.</p>
+        <div class="cta-group">
+            <a href="devkit.py" download class="btn btn-primary">Download devkit.py</a>
+            <a href="#demo" class="btn btn-secondary">Try it live</a>
+        </div>
+    </div>
+
+    <div class="features">
+        <div class="card">
+            <h3>JSON Formatter</h3>
+            <p>Pretty-print & validate JSON instantly.</p>
+            <code>devkit json '{"a":1,"b":[2,3]}'</code>
+        </div>
+        <div class="card">
+            <h3>JWT Decoder</h3>
+            <p>Decode JWT headers & payloads. Shows expiry times.</p>
+            <code>devkit jwt "eyJhbGci..."</code>
+        </div>
+        <div class="card">
+            <h3>Hash Generator</h3>
+            <p>MD5, SHA-1, SHA-256, SHA-512 in one command.</p>
+            <code>devkit hash sha256 "hello"</code>
+        </div>
+        <div class="card">
+            <h3>UUID Generator</h3>
+            <p>Batch-generate UUIDs. Specify count.</p>
+            <code>devkit uuid 5</code>
+        </div>
+        <div class="card">
+            <h3>Timestamp Tool</h3>
+            <p>Unix ↔ ISO conversion. Shows "time ago".</p>
+            <code>devkit ts 1697000000</code>
+        </div>
+        <div class="card">
+            <h3>Regex Tester</h3>
+            <p>Test patterns with match positions & groups.</p>
+            <code>devkit regex "\d+" "abc123"</code>
+        </div>
+        <div class="card">
+            <h3>Password Gen</h3>
+            <p>Cryptographically secure passwords.</p>
+            <code>devkit pw 24</code>
+        </div>
+        <div class="card">
+            <h3>Base64 Encode/Decode</h3>
+            <p>Quick encode & decode from CLI.</p>
+            <code>devkit b64e "secret" | devkit b64d</code>
+        </div>
+        <div class="card">
+            <h3>+ 10 more tools</h3>
+            <p>Color converter, slugify, CSV→JSON, directory sizes, HTTP server, port checker, lorem ipsum, env viewer, IP lookup.</p>
+            <code>devkit help</code>
+        </div>
+    </div>
+
+    <div class="demo" id="demo">
+        <h2>Try it live</h2>
+        <div class="demo-box">
+            <div class="demo-tabs">
+                <button class="demo-tab active" data-tool="json">JSON</button>
+                <button class="demo-tab" data-tool="b64e">Base64 Enc</button>
+                <button class="demo-tab" data-tool="b64d">Base64 Dec</button>
+                <button class="demo-tab" data-tool="hash">Hash</button>
+                <button class="demo-tab" data-tool="uuid">UUID</button>
+                <button class="demo-tab" data-tool="slug">Slugify</button>
+                <button class="demo-tab" data-tool="pw">Password</button>
+                <button class="demo-tab" data-tool="colors">Color</button>
+            </div>
+            <textarea class="demo-input" id="demoInput" placeholder="Paste input here...">{"name":"DevKit","version":"1.0","features":["json","jwt","hash","uuid","timestamps","regex","passwords","base64"]}</textarea>
+            <pre class="demo-output" id="demoOutput"></pre>
+        </div>
+    </div>
+
+    <div class="support">
+        <h2>Support this project</h2>
+        <p>DevKit is free and open source. If it saved you time, consider sending a tip.</p>
+        <div class="wallet-box">
+            <label>Ethereum (ETH / ERC-20)</label>
+            <div class="wallet-addr" id="ethAddr" onclick="copyAddr()">0xea8047b3cbf39ac881f3129bd78dd4d86db171c6</div>
+            <div class="copied-toast" id="copiedToast">Copied!</div>
+        </div>
+    </div>
+
+    <footer>
+        DevKit v1.0.0 &mdash; Zero dependencies. One file. MIT License.
+    </footer>
+
+    <script>
+    // Live demo engine
+    const tools = {
+        json(input) {
+            try { return JSON.stringify(JSON.parse(input), null, 2); }
+            catch(e) { return 'Invalid JSON: ' + e.message; }
+        },
+        b64e(input) { return btoa(input); },
+        b64d(input) {
+            try { return atob(input); }
+            catch(e) { return 'Invalid base64'; }
+        },
+        hash(input) {
+            return '(Hash computation requires server-side — use the CLI)';
+        },
+        uuid() {
+            return Array.from({length: 5}, () =>
+                'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+                    const r = Math.random()*16|0;
+                    return (c === 'x' ? r : (r&0x3|0x8)).toString(16);
+                })
+            ).join('\n');
+        },
+        slug(input) {
+            return input.toLowerCase().replace(/[^\w\s-]/g, '').replace(/[\s_]+/g, '-').replace(/^-+|-+$/g, '');
+        },
+        pw() {
+            const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*';
+            const arr = new Uint32Array(20);
+            crypto.getRandomValues(arr);
+            return Array.from(arr, v => chars[v % chars.length]).join('');
+        },
+        colors(input) {
+            const h = input.replace('#','');
+            if (!/^[0-9a-fA-F]{6}$/.test(h)) return 'Enter a 6-digit hex color like #ff5733';
+            const r=parseInt(h.slice(0,2),16), g=parseInt(h.slice(2,4),16), b=parseInt(h.slice(4,6),16);
+            return `HEX: #${h}\nRGB: rgb(${r}, ${g}, ${b})`;
+        }
+    };
+
+    let currentTool = 'json';
+    const input = document.getElementById('demoInput');
+    const output = document.getElementById('demoOutput');
+
+    document.querySelectorAll('.demo-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.demo-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            currentTool = tab.dataset.tool;
+            runTool();
+        });
+    });
+
+    input.addEventListener('input', runTool);
+
+    function runTool() {
+        const fn = tools[currentTool];
+        if (fn) output.textContent = fn(input.value);
+    }
+
+    runTool();
+
+    function copyAddr() {
+        navigator.clipboard.writeText(document.getElementById('ethAddr').textContent);
+        const toast = document.getElementById('copiedToast');
+        toast.style.display = 'block';
+        setTimeout(() => toast.style.display = 'none', 2000);
+    }
+    </script>
+</body>
+</html>
